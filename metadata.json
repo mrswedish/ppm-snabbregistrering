@@ -1,0 +1,6 @@
+{
+  "name": "PPM snabbregistrering",
+  "description": "Snabbregistrering för punktprevalensmätning av fall, ohälsa i munnen och infarter. Fungerar lokalt och utan nät.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

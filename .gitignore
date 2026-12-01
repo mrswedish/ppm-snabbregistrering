@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+data/
+coverage/
+.DS_Store
+*.log
+.env*
+*.pptx
+ppm-*.json
+ppm-*.csv
+.claude/
+
+.aistudio/
