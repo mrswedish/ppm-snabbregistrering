@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { AdminView } from './components/AdminView';
 import { DataView } from './components/DataView';
-import { ADMIN_TAB, HeaderNav, TABS, type ActiveTab } from './components/HeaderNav';
+import { HeaderNav, visibleTabsFor, type ActiveTab } from './components/HeaderNav';
 import { KeyboardHelpModal } from './components/KeyboardHelpModal';
 import { LoadErrorView } from './components/LoadErrorView';
 import { LoginView } from './components/LoginView';
@@ -568,7 +568,7 @@ function AppShell({
       case 'report':
         return <ReportView patienter={data.patienter} />;
       case 'data':
-        return <DataView data={data} update={update} refresh={refresh} />;
+        return user?.role === 'ward' ? null : <DataView data={data} update={update} refresh={refresh} />;
       case 'admin':
         return user?.role === 'admin'
           ? (
@@ -582,7 +582,7 @@ function AppShell({
     }
   };
 
-  const visibleTabs = user?.role === 'admin' ? [...TABS, ADMIN_TAB] : TABS;
+  const visibleTabs = visibleTabsFor(user);
   const activeContext = openPatient
     ? { sjukhus: openPatient.sjukhus, enhet: openPatient.enhet, datum: openPatient.datum }
     : data.settings

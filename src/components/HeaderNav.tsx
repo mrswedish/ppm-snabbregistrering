@@ -14,6 +14,12 @@ export const TABS: { id: ActiveTab; label: string }[] = [
 
 export const ADMIN_TAB: { id: ActiveTab; label: string } = { id: 'admin', label: 'Admin' };
 
+/** Avdelningskonton ser enbart Registrerade och Sammanställning; admin och offline-läge ser även Data. */
+export function visibleTabsFor(user?: AuthUser | null): { id: ActiveTab; label: string }[] {
+  if (user?.role === 'ward') return TABS.filter(t => t.id !== 'data');
+  return user?.role === 'admin' ? [...TABS, ADMIN_TAB] : TABS;
+}
+
 export interface HeaderContext {
   sjukhus: string;
   enhet: string;
@@ -55,7 +61,7 @@ export function HeaderNav({
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const [openMenu, setOpenMenu] = useState<'month' | 'ward' | null>(null);
   const [pickerYear, setPickerYear] = useState<number>(() => new Date().getFullYear());
-  const visibleTabs = user?.role === 'admin' ? [...TABS, ADMIN_TAB] : TABS;
+  const visibleTabs = visibleTabsFor(user);
 
   useEffect(() => {
     if (!openMenu) return;
