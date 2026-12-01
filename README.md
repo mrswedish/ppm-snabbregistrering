@@ -279,3 +279,7 @@ Vid sammanslagning matchas poster på unikt `id` (senast ändrad vinner), nummer
 ## Data i repot
 
 Checka aldrig in `.pptx`-filer, `data/`, exporterad mätdata, `.env`-filer, `node_modules/` eller `dist/`.
+
+## Licens
+
+Släppt under [MIT-licensen](LICENSE). © 2026 Patrik Svensk.
