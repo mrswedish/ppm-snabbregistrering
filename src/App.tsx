@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Plus } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { AdminView } from './components/AdminView';
 import { DataView } from './components/DataView';
 import { ADMIN_TAB, HeaderNav, TABS, type ActiveTab } from './components/HeaderNav';
@@ -12,8 +12,8 @@ import { PatientListView } from './components/PatientListView';
 import { PatientFlow, type FlowControl, type FlowView } from './components/PatientFlow';
 import { ReportView } from './components/ReportView';
 import { SetupView } from './components/SetupView';
-import { MONTHS_SV, currentMonth, formatPeriod, moduleLabels } from './components/format';
-import { PAGE_HEADING, PRIMARY_BUTTON, SECONDARY_BUTTON } from './components/styles';
+import { currentMonth, moduleLabels } from './components/format';
+import { PAGE_HEADING, SECONDARY_BUTTON } from './components/styles';
 import {
   fetchCatalogRequest, logoutRequest, probeAuthSession, type AuthSession, type AuthUser, type Organization,
 } from './domain/authClient';
@@ -301,25 +301,12 @@ function AppShell({
   update, refresh, onLogout, onOrganizationChanged, onCatalogChanged, onDismissLost,
 }: AppShellProps) {
   void catalogTick;
-  const [activeTab, setActiveTab] = useState<ActiveTab>('register');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('patients');
   const [openId, setOpenId] = useState<string | null>(null);
   const [justSaved, setJustSaved] = useState<{ id: string; nummer: number } | null>(null);
   const [editingSettings, setEditingSettings] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const flowRef = useRef<FlowControl | null>(null);
-
-  useEffect(() => {
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== '?' || event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
-      event.preventDefault();
-      setHelpOpen(prev => !prev);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
   /** Var den öppna patientens flöde stod när fliken byttes. */
   const [suspended, setSuspended] = useState<{ id: string; view: FlowView } | null>(null);
 
@@ -328,43 +315,70 @@ function AppShell({
   useEffect(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
-    document.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden]) h1')?.focus();
+    document.querySelector<HTMLElement>('#main-content h1')?.focus();
   });
 
   const openPatient = data.patienter.find(p => p.id === openId);
 
   /** Ger false om fliken inte byttes. */
   const selectTab = (tab: ActiveTab): boolean => {
-    if (tab === activeTab) return true;
+    const inOverlay = Boolean(openPatient || justSaved || editingSettings);
+    if (tab === activeTab && !inOverlay) return true;
     // Det som står i den öppna frågan sparas först, precis som när man går till en annan fråga.
-    if (activeTab === 'register' && openPatient && flowRef.current) {
+    if (openPatient && flowRef.current) {
       const view = flowRef.current.suspend();
       if (view === null) return false;
       setSuspended({ id: openPatient.id, view });
     }
     setActiveTab(tab);
+    setOpenId(null);
     setEditingSettings(false);
     setJustSaved(null);
-    // En borttagen patients meddelande ska inte ligga kvar.
-    if (!openPatient) setOpenId(null);
     return true;
   };
 
-  const show = (id: string | null) => {
+  const show = useCallback((id: string | null) => {
     moveFocus.current = true;
-    setActiveTab('register');
+    setActiveTab('patients');
     setEditingSettings(false);
     setJustSaved(null);
     setSuspended(null);
     setOpenId(id);
-  };
+  }, []);
 
-  const newPatient = () => {
+  const newPatient = useCallback(() => {
     const created = newPatientChange();
     const next = update(created.change);
     const id = created.id();
     if (!('error' in next) && next.data.patienter.some(p => p.id === id)) show(id ?? null);
-  };
+  }, [show, update]);
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      if (event.key === '?') {
+        event.preventDefault();
+        setHelpOpen(prev => !prev);
+        return;
+      }
+      if (
+        (event.key === 'n' || event.key === 'N') &&
+        !helpOpen &&
+        !openPatient &&
+        !editingSettings &&
+        data.settings &&
+        !document.querySelector('[aria-modal="true"]')
+      ) {
+        event.preventDefault();
+        newPatient();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [data.settings, editingSettings, helpOpen, newPatient, openPatient]);
 
   const saveSettings = (settings: Settings) => {
     update(current => ({ ...current, settings }));
@@ -406,7 +420,7 @@ function AppShell({
     if (id === openId) setOpenId(null);
   };
 
-  const renderRegister = () => {
+  const renderRegistrationOverlay = () => {
     if (openPatient) {
       const id = openPatient.id;
       return (
@@ -446,7 +460,6 @@ function AppShell({
           settings={settings}
           savedInPeriod={savedInPeriod}
           draftsCount={draftsCount}
-          onChangeMonth={changeMonth}
           onStartNext={() => {
             setJustSaved(null);
             newPatient();
@@ -456,22 +469,16 @@ function AppShell({
         />
       );
     }
-    const missing = openId !== null && (
-      <p role="alert" className="rounded-lg border border-amber-800 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950">
-        Patienten finns inte längre. Den kan ha tagits bort i en annan flik.
-      </p>
-    );
     if (!settings || editingSettings) {
       return (
         <div className="space-y-4">
-          {missing}
           <h1 tabIndex={-1} className={PAGE_HEADING}>
             {settings ? 'Ändra inställningar' : 'Starta en mätning'}
           </h1>
           <p className="text-sm text-slate-700">
             {settings
-              ? 'Ändringen gäller nya patienter. Redan påbörjade patienter ändras inte.'
-              : 'Valen sparas och används för varje ny patient.'}
+              ? 'Ändringen gäller nya registreringar. Redan påbörjade ändras inte.'
+              : 'Valen sparas och används för varje ny registrering.'}
           </p>
           {settings && (
             <button type="button" onClick={() => editSettings(false)} className={SECONDARY_BUTTON}>
@@ -487,65 +494,65 @@ function AppShell({
         </div>
       );
     }
-    const activeMonth = /^\d{4}-\d{2}/.test(settings.datum) ? settings.datum.slice(0, 7) : currentMonth();
-    const activeYear = Number(activeMonth.slice(0, 4));
-    const nowYear = new Date().getFullYear();
-    const years = [...new Set([nowYear - 1, nowYear, nowYear + 1, activeYear])].sort((a, b) => a - b);
-    const savedInPeriod = data.patienter.filter(
-      p => p.status === 'sparad' && p.enhet === settings.enhet && p.datum.slice(0, 7) === activeMonth,
-    ).length;
+    return null;
+  };
+
+  const renderPatientsTab = () => {
+    const { settings } = data;
+    const activeMonth = settings?.datum && /^\d{4}-\d{2}/.test(settings.datum) ? settings.datum.slice(0, 7) : currentMonth();
+    const savedInPeriod = settings
+      ? data.patienter.filter(
+          p => p.status === 'sparad' && p.enhet === settings.enhet && p.datum.slice(0, 7) === activeMonth,
+        ).length
+      : 0;
     const drafts = data.patienter.filter(p => p.status === 'utkast');
+    const saved = data.patienter.filter(p => p.status === 'sparad');
+    const missing = openId !== null && (
+      <p role="alert" className="rounded-lg border border-amber-800 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950">
+        Registreringen finns inte längre. Den kan ha tagits bort i en annan flik.
+      </p>
+    );
+
     return (
       <div className="space-y-6">
         {missing}
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 tabIndex={-1} className={PAGE_HEADING}>Registrering</h1>
-          <p className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 tabular-nums">
-            <strong className="text-teal-900">{savedInPeriod} sparade</strong>
-            <span aria-hidden="true">·</span>
-            <strong className={drafts.length > 0 ? 'text-amber-900' : 'text-slate-700'}>
-              {drafts.length} påbörjade
-            </strong>
-            <span aria-hidden="true">·</span>
-            <span className="text-slate-700">{moduleLabels(settings.moduler)}</span>
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 tabIndex={-1} className={PAGE_HEADING}>Registrerade</h1>
+          {settings && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 tabular-nums">
+                <strong className="text-teal-900">{savedInPeriod} sparade denna månad</strong>
+                <span aria-hidden="true">·</span>
+                <strong className={drafts.length > 0 ? 'text-amber-900' : 'text-slate-700'}>
+                  {drafts.length} påbörjade
+                </strong>
+                <span aria-hidden="true">·</span>
+                <span className="text-slate-700">{moduleLabels(settings.moduler)}</span>
+              </p>
+              <button type="button" onClick={() => editSettings(true)} className={SECONDARY_BUTTON}>
+                Ändra inställningar
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-300 bg-white p-4">
-          <span className="text-sm font-semibold text-slate-900">Mätmånad:</span>
-          <select
-            aria-label="Mätmånad"
-            value={activeMonth.slice(5, 7)}
-            onChange={e => changeMonth(`${activeMonth.slice(0, 4)}-${e.target.value}`)}
-            className="min-h-[44px] rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-950 capitalize"
-          >
-            {MONTHS_SV.map((label, i) => {
-              const code = String(i + 1).padStart(2, '0');
-              return <option key={code} value={code}>{label}</option>;
-            })}
-          </select>
-          <select
-            aria-label="Mätår"
-            value={activeMonth.slice(0, 4)}
-            onChange={e => changeMonth(`${e.target.value}-${activeMonth.slice(5, 7)}`)}
-            className="min-h-[44px] rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-950 tabular-nums"
-          >
-            {years.map(y => <option key={y} value={String(y)}>{y}</option>)}
-          </select>
-          <div className="flex flex-wrap gap-3 sm:ml-auto">
-            <button type="button" onClick={newPatient} className={PRIMARY_BUTTON}>
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Ny patient (Patient {data.nastaNummer})
-            </button>
-            <button type="button" onClick={() => editSettings(true)} className={SECONDARY_BUTTON}>
-              Ändra inställningar
-            </button>
-          </div>
-        </div>
-        <section aria-labelledby="drafts-heading" className="space-y-3">
-          <h2 id="drafts-heading" className="text-lg font-semibold text-slate-950">Påbörjade patienter</h2>
+        {drafts.length > 0 && (
+          <section aria-labelledby="drafts-heading" className="space-y-3">
+            <h2 id="drafts-heading" className="text-lg font-semibold text-amber-950">
+              Påbörjade ({drafts.length})
+            </h2>
+            <PatientListView patienter={drafts} onOpen={show} onDelete={deletePatient} />
+          </section>
+        )}
+
+        <section aria-labelledby="saved-heading" className="space-y-3">
+          {drafts.length > 0 && (
+            <h2 id="saved-heading" className="text-lg font-semibold text-slate-950">
+              Sparade ({saved.length})
+            </h2>
+          )}
           <PatientListView
-            patienter={drafts}
+            patienter={drafts.length > 0 ? saved : data.patienter}
             onOpen={show}
             onDelete={deletePatient}
           />
@@ -556,15 +563,8 @@ function AppShell({
 
   const renderTab = (tab: ActiveTab) => {
     switch (tab) {
-      case 'register':
-        return renderRegister();
       case 'patients':
-        return (
-          <div className="space-y-4">
-            <h1 tabIndex={-1} className={PAGE_HEADING}>Patienter</h1>
-            <PatientListView patienter={data.patienter} onOpen={show} onDelete={deletePatient} />
-          </div>
-        );
+        return renderPatientsTab();
       case 'report':
         return <ReportView patienter={data.patienter} />;
       case 'data':
@@ -590,6 +590,7 @@ function AppShell({
       : null;
 
   const canSwitchWard = user?.role !== 'ward';
+  const registrationOverlay = renderRegistrationOverlay();
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950">
@@ -605,6 +606,7 @@ function AppShell({
         canSwitchWard={canSwitchWard}
         onChangeMonth={!openPatient && data.settings ? changeMonth : undefined}
         onChangeWard={!openPatient && data.settings ? changeWard : undefined}
+        onNewRegistration={data.settings && !openPatient && !editingSettings ? newPatient : undefined}
       />
       <KeyboardHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
@@ -638,7 +640,7 @@ function AppShell({
           )}
         </div>
 
-        {visibleTabs.map(tab => (
+        {registrationOverlay ?? visibleTabs.map(tab => (
           <div
             key={tab.id}
             id={`panel-${tab.id}`}

@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Building2, Calendar, ChevronDown, HelpCircle, Hospital, LogOut } from 'lucide-react';
+import { Building2, Calendar, ChevronDown, HelpCircle, Hospital, LogOut, Plus } from 'lucide-react';
 import type { AuthUser, Organization } from '../domain/authClient';
 import { ENHETER, SJUKHUS } from '../domain/catalog';
 import { currentMonth, formatPeriod, MONTHS_SV } from './format';
 
-export type ActiveTab = 'register' | 'patients' | 'report' | 'data' | 'admin';
+export type ActiveTab = 'patients' | 'report' | 'data' | 'admin';
 
 export const TABS: { id: ActiveTab; label: string }[] = [
-  { id: 'register', label: 'Registrering' },
   { id: 'patients', label: 'Registrerade' },
   { id: 'report', label: 'Sammanställning' },
   { id: 'data', label: 'Data' },
@@ -35,6 +34,8 @@ interface HeaderNavProps {
   canSwitchWard?: boolean;
   onChangeMonth?(month: string): void;
   onChangeWard?(sjukhus: string, enhet: string): void;
+  /** Visar "+ Ny registrering" i kontextbanderollen (döljs under aktivt frågeflöde). */
+  onNewRegistration?(): void;
 }
 
 export function HeaderNav({
@@ -48,6 +49,7 @@ export function HeaderNav({
   canSwitchWard = false,
   onChangeMonth,
   onChangeWard,
+  onNewRegistration,
 }: HeaderNavProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const bannerRef = useRef<HTMLDivElement | null>(null);
@@ -346,11 +348,16 @@ export function HeaderNav({
               </div>
             </div>
 
-            <p className="hidden text-xs font-medium text-teal-100/90 xl:block">
-              {canSwitchWard
-                ? 'Klicka på sjukhus, avdelning eller mätmånad för att byta'
-                : 'Klicka på mätmånad för att byta period'}
-            </p>
+            {onNewRegistration && (
+              <button
+                type="button"
+                onClick={onNewRegistration}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-emerald-400 px-4 py-1.5 text-sm font-bold text-slate-950 shadow-sm transition-colors hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base"
+              >
+                <Plus className="h-4 w-4 shrink-0 stroke-[2.5]" aria-hidden="true" />
+                Ny registrering
+              </button>
+            )}
           </div>
         </div>
       )}

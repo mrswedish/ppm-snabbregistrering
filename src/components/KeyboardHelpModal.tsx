@@ -15,6 +15,7 @@ const FLOW_SHORTCUTS: { keys: string[]; description: string }[] = [
 ];
 
 const NAV_SHORTCUTS: { keys: string[]; description: string }[] = [
+  { keys: ['N'], description: 'Starta en ny registrering direkt (fungerar från alla vyer).' },
   { keys: ['←', '→'], description: 'Byt flik i toppmenyn när fokus står på en flik.' },
   { keys: ['?'], description: 'Öppna eller stäng den här tangentbordsguiden.' },
   { keys: ['Esc'], description: 'Stäng öppna dialogrutor eller snabbväljare i banderollen.' },
@@ -92,7 +93,7 @@ export function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalProps) {
               10-sekundersflöde per patient
             </p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-teal-950">
-              <li>Tryck <KeyCap label="Enter" /> eller klicka på <strong>Ny patient</strong> för att börja.</li>
+              <li>Tryck <KeyCap label="N" /> eller klicka på <strong>+ Ny registrering</strong> i banderollen för att börja.</li>
               <li>Svara på varje fråga med siffertangenterna <KeyCap label="1" />–<KeyCap label="9" /> (envalsfrågor går vidare automatiskt).</li>
               <li>Tryck <KeyCap label="Backspace" /> om du råkade trycka fel och vill backa ett steg.</li>
               <li>Vid granskningen trycker du <KeyCap label="Enter" /> för att spara, och <KeyCap label="Enter" /> igen för nästa patient.</li>

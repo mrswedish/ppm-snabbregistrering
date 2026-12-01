@@ -13,15 +13,16 @@ Appen är byggd för att kunna registrera en hel patient på sekunder utan att l
 
 | Tangent | Funktion |
 |---|---|
+| `N` | Starta en ny registrering direkt från vilken vy som helst |
 | `1` – `9` | Välj svarsalternativ direkt med siffertangenter (envalsfrågor går vidare automatiskt) |
-| `Enter` | Bekräfta och gå vidare (flerval, fritext, granskning och *Nästa patient*) |
+| `Enter` | Bekräfta och gå vidare (flerval, fritext, granskning och *Nästa registrering*) |
 | `Backspace` | Backa ett steg till föregående fråga för att ändra ett svar |
 | `Tab` / `Skift + Tab` | Flytta fokus mellan knappar och fält |
 | `←` / `→` | Byt flik i toppmenyn |
 | `?` | Öppna inbyggd tangentbordsguide var som helst i appen |
 | `Esc` | Stäng dialogrutor och snabbväljare |
 
-**Typiskt 10-sekundersflöde:** Tryck `Enter` för ny patient → svara med `1`–`9` på varje fråga → tryck `Enter` för att spara → tryck `Enter` igen för nästa patient.
+**Typiskt 10-sekundersflöde:** Tryck `N` (eller klicka **+ Ny registrering** i banderollen) → svara med `1`–`9` på varje fråga → tryck `Enter` för att spara → tryck `Enter` igen för nästa registrering.
 
 ---
 
