@@ -49,9 +49,24 @@ Nyckeltal (KPI-kort), jämförelsediagram per avdelning/sjukhus och månadsfilte
 ![Sammanställning och dashboard](docs/screenshots/04-sammanstallning.png)
 
 ### Administration
-Hantera sjukhus, avdelningar, aktiverade mätområden per avdelning, användarkonton och egen frågekatalog.
+Hantera sjukhus, avdelningar, aktiverade mätområden per avdelning och användarkonton.
 
 ![Adminvy](docs/screenshots/05-admin.png)
+
+---
+
+## Bygg egna mätområden & frågeflöden (utan kodändringar)
+
+En av applikationens största styrkor är att du inte är låst till standardmätningarna (*Fall*, *Ohälsa i munnen*, *Infarter*). Direkt under **Admin → Frågor & mätområden** kan verksamheten själv skapa och anpassa hela mätformulär som omedelbart slår igenom i registreringsflöde, sammanställning, dashboard och CSV-export:
+
+- **Skapa nya mätområden:** Lägg till helt nya mätningar (t.ex. *Trycksår*, *Basal hygien* eller *Läkemedelsavstämning*), byt namn och välj vilka avdelningar som ska använda dem.
+- **Tre frågetyper & tydliga kategorier:** Skapa frågor av typen **Enkelval** (auto-vidare med siffertangenter), **Flerval** (med stöd för *Uteslutande* svar, *Fritextfält* för "Annat" och knappen *"Inga"*) samt **Fritext** (med inbyggd personnummerspärr). Varje fråga märks med kategori (*Journal*, *Hos patienten*, *Bedömning* eller *Fritext*).
+- **Villkorlig logik (`Visas om`):** Koppla följdfrågor direkt till tidigare svar (t.ex. *Visas om F3 = Ja*) så att användaren bara får relevanta frågor och registreringen går snabbare.
+- **Enkel sortering & trygg arkivering:** Ändra ordning på frågor med upp/ner-knappar (systemet säkerställer att föräldrafrågor alltid kommer före följdfrågor). Frågor som redan har sparade svar **arkiveras i stället för att raderas** — nya registreringar hoppar över dem, men all historisk statistik och tidigare månaders rapporter förblir helt intakta.
+
+![Frågor och mätområden i Admin](docs/screenshots/06-fragor-matomraden.png)
+
+![Redigera fråga med flerval och visningsvillkor](docs/screenshots/07-redigera-fraga.png)
 
 ---
 
