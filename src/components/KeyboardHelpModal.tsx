@@ -23,29 +23,54 @@ const NAV_SHORTCUTS: { keys: string[]; description: string }[] = [
 
 function KeyCap({ label }: { label: string }) {
   if (label === '–') {
-    return <span className="px-0.5 text-xs font-semibold text-slate-500">–</span>;
+    return <span className="px-0.5 text-xs font-semibold text-slate-700">–</span>;
   }
   return (
-    <kbd className="inline-flex min-w-[28px] items-center justify-center rounded-md border border-slate-300 bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-900 shadow-[0_1px_0_0_rgba(15,23,42,0.15)]">
+    <kbd className="inline-flex min-w-[28px] items-center justify-center rounded-md border border-slate-400 bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-950 shadow-[0_1px_0_0_rgba(15,23,42,0.15)]">
       {label}
     </kbd>
   );
 }
 
 export function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
+
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -56,6 +81,7 @@ export function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalProps) {
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="keyboard-help-title"
@@ -71,7 +97,7 @@ export function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalProps) {
               <h2 id="keyboard-help-title" className="font-display text-xl font-bold text-slate-950">
                 Snabbregistrering med tangentbordet
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-700">
                 Du kan registrera hela patienter utan att använda musen.
               </p>
             </div>
@@ -81,7 +107,7 @@ export function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Stäng hjälpguide"
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-400 bg-white text-slate-800 hover:bg-slate-100 hover:text-slate-950"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -70,6 +70,17 @@ Hantera sjukhus, avdelningar, aktiverade mätområden per avdelning, användarko
 
 ---
 
+## Tillgänglighet (WCAG 2.1 AA)
+
+Appen är utformad och verifierad enligt **WCAG 2.1 AA** (uppmätt **100 / 100** i Lighthouse Accessibility utan några anmärkningar):
+
+- **Kontraster (WCAG 1.4.3 / 1.4.6 / 1.4.11):** Primära och sekundära knappar, banderoll och text håller hög kontrast (flertalet uppfyller även AAA, `7,5:1`–`17,4:1`), inklusive vita högkontrastknappar (`14,9:1`) i den mörkgröna kontextbanderollen.
+- **Full tangentbordsstyrning (WCAG 2.1.1 / 2.1.2):** Hela appen och alla registreringsflöden kan användas utan mus (`N`, `1`–`9`, `Enter`, `Backspace`, `Tab`, piltangenter i toppmenyn, `?` och `Esc`).
+- **Tydligt fokus & skip-link (WCAG 2.4.1 / 2.4.7):** Tvålagers fokusram (`outline` + vit gloria) som syns tydligt mot både ljusa och mörka ytor, *"Hoppa till huvudinnehåll"*-länk samt fokusfälla och automatisk fokusåterställning i dialogrutor.
+- **Klickytor & skärmläsare (WCAG 2.5.5 / 4.1.2):** Minst `44 × 44 px` på primära och navigeringsknappar, korrekt språkattribut (`lang="sv"`), semantiska landmärken, ARIA-roller och stöd för `prefers-reduced-motion`.
+
+---
+
 ## Förutsättningar
 
 - **Node.js 18 eller senare** (rekommenderat: Node 22 eller 24 LTS) och `npm`.

@@ -141,7 +141,7 @@ export function HeaderNav({
                     tabIndex={selected ? 0 : -1}
                     onClick={() => onSelectTab(tab.id)}
                     onKeyDown={event => handleKeyDown(event, index)}
-                    className={`min-h-[40px] shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
+                    className={`min-h-[44px] shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
                       selected
                         ? 'bg-teal-50 text-teal-900 underline decoration-2 underline-offset-8'
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
@@ -161,7 +161,7 @@ export function HeaderNav({
               type="button"
               onClick={onOpenHelp}
               aria-label="Hjälp och tangentbordsgenvägar"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-800 hover:bg-slate-100 hover:text-slate-950 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-400 bg-slate-50 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-900 hover:bg-slate-100 hover:text-slate-950 sm:text-sm"
             >
               <HelpCircle className="h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
               Hjälp
@@ -176,7 +176,7 @@ export function HeaderNav({
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-900 hover:bg-slate-100 sm:text-sm"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-900 hover:bg-slate-100 sm:text-sm"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Logga ut
@@ -202,7 +202,7 @@ export function HeaderNav({
                     onClick={toggleWardMenu}
                     aria-expanded={openMenu === 'ward'}
                     aria-haspopup="dialog"
-                    className="group inline-flex min-h-[40px] flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-1.5 text-left transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="group inline-flex min-h-[44px] flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-1.5 text-left transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white sm:text-base">
                       <Hospital className="h-4 w-4 shrink-0 text-teal-200" aria-hidden="true" />
@@ -280,7 +280,7 @@ export function HeaderNav({
                     onClick={toggleMonthMenu}
                     aria-expanded={openMenu === 'month'}
                     aria-haspopup="dialog"
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/30 bg-white px-3.5 py-1.5 text-sm font-bold text-teal-950 shadow-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 bg-white px-3.5 py-1.5 text-sm font-bold text-teal-950 shadow-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base"
                   >
                     <Calendar className="h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
                     <span className="capitalize tabular-nums">{formatPeriod(activeContext.datum)}</span>
@@ -352,9 +352,9 @@ export function HeaderNav({
               <button
                 type="button"
                 onClick={onNewRegistration}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-emerald-400 px-4 py-1.5 text-sm font-bold text-slate-950 shadow-sm transition-colors hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-white/30 bg-white px-4 py-1.5 text-sm font-bold text-teal-950 shadow-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base"
               >
-                <Plus className="h-4 w-4 shrink-0 stroke-[2.5]" aria-hidden="true" />
+                <Plus className="h-4 w-4 shrink-0 stroke-[2.5] text-teal-800" aria-hidden="true" />
                 Ny registrering
               </button>
             )}
